@@ -1,0 +1,171 @@
+// Queue class implementation
+class Queue {
+    constructor() {
+        this.items = [];
+    }
+    
+    enqueue(element) {
+        this.items.push(element);
+    }
+    
+    dequeue() {
+        if (this.isEmpty()) return "Queue is empty";
+        return this.items.shift();
+    }
+    
+    peek() {
+        if (this.isEmpty()) return "Queue is empty";
+        return this.items[0];
+    }
+    
+    isEmpty() {
+        return this.items.length === 0;
+    }
+    
+    size() {
+        return this.items.length;
+    }
+    
+    printQueue() {
+        console.log("Current Queue:", this.items);
+    }
+}
+
+// PrinterQueue class implementation
+class PrinterQueue {
+    constructor() {
+        this.queue = new Queue();
+        this.totalJobsProcessed = 0;
+        this.totalPagesPrinted = 0;
+    }
+    
+    addJob(jobName, pages) {
+        if (!jobName || typeof jobName !== 'string') {
+            console.log("Error: Job name must be a valid string");
+            return false;
+        }
+        
+        if (typeof pages !== 'number' || pages <= 0 || !Number.isInteger(pages)) {
+            console.log("Error: Pages must be a positive integer");
+            return false;
+        }
+        
+        const job = {
+            name: jobName,
+            pages: pages,
+            timestamp: new Date().toLocaleTimeString()
+        };
+        
+        this.queue.enqueue(job);
+        console.log(`✅ Job added: "${jobName}" (${pages} pages) at ${job.timestamp}`);
+        return true;
+    }
+    
+    processNextJob() {
+        if (this.queue.isEmpty()) {
+            console.log("📭 No jobs to process. Queue is empty.");
+            return null;
+        }
+        
+        const job = this.queue.dequeue();
+        
+        console.log(`🖨️  Processing job: "${job.name}" (${job.pages} pages)...`);
+        console.log(`   Estimated print time: ${job.pages} seconds`);
+        
+        this.totalJobsProcessed++;
+        this.totalPagesPrinted += job.pages;
+        
+        return job;
+    }
+    
+    processAllJobs() {
+        if (this.queue.isEmpty()) {
+            console.log("📭 No jobs to process. Queue is empty.");
+            return;
+        }
+        
+        console.log("\n🔄 Starting to process all jobs...");
+        console.log("=".repeat(50));
+        
+        let jobCount = 0;
+        while (!this.queue.isEmpty()) {
+            jobCount++;
+            this.processNextJob();
+            console.log(`   ✅ Job #${jobCount} completed`);
+            console.log("-".repeat(50));
+        }
+        
+        console.log(`🎉 All ${jobCount} jobs processed successfully!`);
+    }
+    
+    peekNextJob() {
+        const nextJob = this.queue.peek();
+        if (nextJob === "Queue is empty") {
+            console.log("📭 No pending jobs.");
+            return null;
+        }
+        
+        console.log(`👀 Next job: "${nextJob.name}" (${nextJob.pages} pages)`);
+        return nextJob;
+    }
+    
+    showQueue() {
+        if (this.queue.isEmpty()) {
+            console.log("📭 Queue is empty. No pending jobs.");
+            return;
+        }
+        
+        console.log(`\n📋 Pending Jobs (${this.queue.size()} total):`);
+        console.log("-".repeat(50));
+        
+        this.queue.items.forEach((job, index) => {
+            console.log(`Job #${index + 1}: "${job.name}" - ${job.pages} pages (added: ${job.timestamp})`);
+        });
+        
+        console.log("-".repeat(50));
+    }
+    
+    printStatistics() {
+        console.log("\n📊 Printer Statistics:");
+        console.log("-".repeat(50));
+        console.log(`Total jobs processed: ${this.totalJobsProcessed}`);
+        console.log(`Total pages printed: ${this.totalPagesPrinted}`);
+        console.log(`Pending jobs: ${this.queue.size()}`);
+        console.log("-".repeat(50));
+    }
+    
+    clearQueue() {
+        this.queue.items = [];
+        console.log("🧹 All pending jobs cleared.");
+    }
+}
+
+// Create and use the printer queue
+const printer = new PrinterQueue();
+
+// Add some print jobs
+printer.addJob("Report_Q1.docx", 5);
+printer.addJob("Presentation.pdf", 10);
+printer.addJob("Invoice_123.pdf", 2);
+
+// Show current queue
+printer.showQueue();
+
+// Peek at next job
+printer.peekNextJob();
+
+// Process a job
+printer.processNextJob();
+
+// Add more jobs
+printer.addJob("Manual_2024.pdf", 25);
+printer.addJob("Photo_collage.jpg", 3);
+
+// Show updated queue
+printer.showQueue();
+
+// Process all remaining jobs
+printer.processAllJobs();
+
+// Show final statistics
+printer.printStatistics();
